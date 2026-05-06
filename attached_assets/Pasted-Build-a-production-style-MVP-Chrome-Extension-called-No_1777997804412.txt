@@ -1,0 +1,133 @@
+Build a production-style MVP Chrome Extension called “No-Tracker: Email Rejection Review Tool”.
+
+Tech requirements:
+- Use JavaScript/TypeScript
+- Chrome Extension Manifest v3
+- Backend logic using lightweight Node.js (or serverless functions if needed)
+- Clean modular structure (separate files for Gmail, OpenAI, Airtable, UI)
+- Minimal but clean UI (no heavy styling libraries)
+
+CORE FUNCTIONALITY:
+
+1. AUTHENTICATION
+- Add Gmail OAuth using Google Identity Services
+- User should be able to sign in with their Gmail account
+- Store access token securely (chrome.storage)
+
+2. INBOX SCANNING
+- Fetch Gmail threads from the last X days (configurable: 7, 14, 30, 60, 90)
+- Only include threads where:
+  - The user sent the original email
+  - There is a reply from the recipient
+- Ignore:
+  - Auto replies
+  - Out of office
+  - Delivery failures
+- Extract:
+  - Sender name
+  - Sender email
+  - Subject
+  - Reply text (latest reply only)
+  - Date
+
+3. AI CLASSIFICATION (MANDATORY)
+- Use OpenAI API
+- For each reply classify into:
+  - Negative
+  - Ambiguous
+  - Positive
+  - Neutral
+- Return:
+  - label
+  - confidence score (0–100)
+  - 1-line reasoning
+  - key phrase from the email
+
+Prompt to use for classification:
+"Classify this email reply into Negative, Ambiguous, Positive, or Neutral. 
+Return JSON with:
+label, confidence (0-100), reason (short), key_phrase."
+
+4. REVIEW QUEUE UI
+- Build extension popup UI (or full-page extension view)
+- Show cards for each classified reply:
+  - Name + email
+  - Subject
+  - Date
+  - Reply snippet (expandable)
+  - Classification label
+  - Confidence %
+  - Reason
+
+- Buttons on each card:
+  - Confirm No
+  - Not a No
+  - Skip
+
+- Sorting:
+  - Negative first
+  - Then Ambiguous
+  - Then by confidence (descending)
+
+- Toggle:
+  - Show/hide Positive and Neutral
+
+5. AIRTABLE INTEGRATION
+- When user clicks “Confirm No”:
+  - Send data to Airtable
+- Fields:
+  - Name
+  - Email
+  - Reply Date
+  - Reply Snippet
+  - Classification
+  - Reason
+
+- Use Airtable REST API
+- Make base ID and API key configurable
+
+6. SETTINGS PANEL
+- Allow user to:
+  - Set time window
+  - Enter OpenAI API key
+  - Enter Airtable API key + Base ID
+- Store all config in chrome.storage
+
+7. ARCHITECTURE
+- Files:
+  - manifest.json
+  - background.js (or service worker)
+  - popup.html / popup.tsx
+  - gmail.js (Gmail API logic)
+  - ai.js (OpenAI classification)
+  - airtable.js
+  - storage.js
+
+8. PERFORMANCE
+- Batch classify emails (avoid one-by-one calls)
+- Show loading state while scanning
+- Cache results locally
+
+9. UX DETAILS
+- Clean minimal UI
+- Show loading spinner when scanning
+- Show success toast when pushed to Airtable
+- Handle errors gracefully
+
+10. OUTPUT
+- Provide complete working code
+- Include instructions to:
+  - Load extension in Chrome (developer mode)
+  - Add API keys
+  - Run the tool
+
+IMPORTANT:
+- Focus on working MVP, not perfection
+- Keep code readable and modular
+- Avoid unnecessary complexity
+- Do NOT skip Gmail threading logic
+- Do NOT fake data — use real API integrations
+
+END GOAL:
+A working Chrome extension where:
+User clicks “Scan” → emails are fetched → AI classifies → results appear in a review queue → user confirms → data is pushed to Airtable.

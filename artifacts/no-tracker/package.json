@@ -1,0 +1,14 @@
+{
+  "name": "@workspace/no-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.320",
+    "esbuild": "^0.25.4",
+    "typescript": "~5.9.2"
+  }
+}
